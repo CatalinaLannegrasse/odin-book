@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Crear cuenta — X / Odin-Book</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <main class="x-auth-page">
+    <section class="x-auth-logo-col">
+      <div class="x-big-logo">𝕏</div>
+    </section>
+
+    <section class="x-auth-form-col">
+      <h1 class="x-auth-title">Unite hoy</h1>
+      <h2 class="x-auth-subtitle">Creá tu cuenta</h2>
+
+      <% if (error) { %>
+        <div class="x-error-banner"><%= error %></div>
+      <% } %>
+
+      <form action="/register" method="POST">
+        <input
+          class="x-input"
+          name="displayName"
+          type="text"
+          placeholder="Nombre visible"
+          required
+        />
+        <input
+          class="x-input"
+          name="username"
+          type="text"
+          placeholder="Nombre de usuario (sin @)"
+          required
+        />
+        <input
+          class="x-input"
+          name="email"
+          type="email"
+          placeholder="Correo electrónico (opcional)"
+        />
+        <input
+          class="x-input"
+          name="password"
+          type="password"
+          minlength="6"
+          placeholder="Contraseña (mínimo 6 caracteres)"
+          required
+        />
+        <button type="submit" class="x-btn x-btn-white x-btn-full">
+          Crear cuenta
+        </button>
+      </form>
+
+      <p class="x-muted" style="margin-top: 24px;">
+        ¿Ya tenés cuenta?
+        <a href="/login" style="color: var(--accent); font-weight: 700;">Iniciá sesión</a>
+      </p>
+    </section>
+  </main>
+</body>
+</html>

@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Inicio / X</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="x-shell">
+    <!-- Barra izquierda estilo X -->
+    <aside class="x-left-rail">
+      <div>
+        <a href="/" class="x-nav-logo">𝕏</a>
+        <nav class="x-nav-menu">
+          <a href="/" class="x-nav-item active">🏠 <span class="x-nav-label">Inicio</span></a>
+          <a href="/users" class="x-nav-item">🔍 <span class="x-nav-label">Explorar</span></a>
+          <a href="/users/<%= currentUser.username %>" class="x-nav-item">👤 <span class="x-nav-label">Perfil</span></a>
+        </nav>
+        <a href="#composer-box" class="x-btn x-btn-primary x-nav-cta">Postear</a>
+      </div>
+
+      <div class="x-account-pill">
+        <a href="/users/<%= currentUser.username %>" class="x-account-info">
+          <img src="<%= getUserAvatar(currentUser) %>" alt="Avatar" width="40" height="40" class="x-avatar" />
+          <div class="x-account-names">
+            <strong><%= currentUser.displayName %></strong>
+            <span class="x-muted">@<%= currentUser.username %></span>
+          </div>
+        </a>
+        <form action="/logout" method="POST">
+          <button type="submit" class="x-btn x-btn-outline" style="padding: 6px 12px; font-size: 0.8rem;">Salir</button>
+        </form>
+      </div>
+    </aside>
+
+    <!-- Columna central -->
+    <main class="x-feed-col">
+      <header class="x-sticky-header">
+        <div class="x-tabs">
+          <div class="x-tab active">Siguiendo</div>
+          <a href="/users" class="x-tab">Explorar cuentas</a>
+        </div>
+      </header>
+
+      <!-- Composer -->
+      <section id="composer-box" class="x-composer">
+        <img src="<%= getUserAvatar(currentUser) %>" alt="Avatar" width="42" height="42" class="x-avatar" />
+        <form action="/posts" method="POST" enctype="multipart/form-data" class="x-composer-body">
+          <textarea
+            name="content"
+            class="x-composer-textarea"
+            maxlength="280"
+            placeholder="¿Qué está pasando?"
+            required
+          ></textarea>
+
+          <div class="x-composer-extras">
+            <label class="x-file-chip">
+              🖼️ Subir imagen
+              <input type="file" name="imageFile" accept="image/*" style="display: none;" />
+            </label>
+            <input
+              type="url"
+              name="imageUrl"
+              class="x-url-inline"
+              placeholder="O pegá una URL de imagen (https://...)"
+            />
+          </div>
+
+          <div class="x-composer-footer">
+            <span class="x-muted">Máx. 280 caracteres</span>
+            <button type="submit" class="x-btn x-btn-primary">Postear</button>
+          </div>
+        </form>
+      </section>
+
+      <!-- Timeline -->
+      <% if (posts.length === 0) { %>
+        <div style="padding: 32px 16px; text-align: center;">
+          <h3>Tu timeline está vacío</h3>
+          <p class="x-muted">Publicá tu primer post arriba o seguí cuentas en Explorar.</p>
+          <a href="/users" class="x-btn x-btn-primary" style="margin-top: 8px;">Explorar usuarios</a>
+        </div>
+      <% } %>
+
+      <% posts.forEach((post) => { %>
+        <% const isLiked = post.likes.some((l) => l.userId === currentUser.id); %>
+        <article class="x-tweet">
+          <a href="/users/<%= post.author.username %>">
+            <img src="<%= getUserAvatar(post.author) %>" alt="Avatar" width="42" height="42" class="x-avatar" />
+          </a>
+
+          <div class="x-tweet-body">
+            <div class="x-tweet-meta">
+              <a href="/users/<%= post.author.username %>"><strong><%= post.author.displayName %></strong></a>
+              <span class="x-muted">@<%= post.author.username %></span>
+              <span class="x-muted">· <%= new Date(post.createdAt).toLocaleDateString("es-AR") %></span>
+            </div>
+
+            <p class="x-tweet-text"><%= post.content %></p>
+
+            <% if (post.imageUrl) { %>
+              <img src="<%= post.imageUrl %>" alt="Imagen del post" class="x-tweet-media" />
+            <% } %>
+
+            <div class="x-action-bar">
+              <span>💬 <%= post.replies.length %></span>
+
+              <form action="/posts/<%= post.id %>/like" method="POST" style="display: inline;">
+                <button type="submit" class="x-action-btn <%= isLiked ? 'liked' : '' %>">
+                  <%= isLiked ? '♥' : '♡' %> <%= post.likes.length %>
+                </button>
+              </form>
+            </div>
+
+            <form action="/posts/<%= post.id %>/reply" method="POST" class="x-reply-box">
+              <input type="text" name="content" maxlength="280" placeholder="Posteá tu respuesta" required />
+              <button type="submit" class="x-btn x-btn-primary" style="padding: 6px 14px; font-size: 0.84rem;">Responder</button>
+            </form>
+
+            <% if (post.replies.length > 0) { %>
+              <div class="x-replies-thread">
+                <% post.replies.forEach((reply) => { %>
+                  <div class="x-reply-card">
+                    <img src="<%= getUserAvatar(reply.author) %>" alt="Avatar" width="28" height="28" class="x-avatar" />
+                    <div>
+                      <div>
+                        <a href="/users/<%= reply.author.username %>"><strong><%= reply.author.displayName %></strong></a>
+                        <span class="x-muted">@<%= reply.author.username %></span>
+                      </div>
+                      <p style="margin: 2px 0 0;"><%= reply.content %></p>
+                    </div>
+                  </div>
+                <% }) %>
+              </div>
+            <% } %>
+          </div>
+        </article>
+      <% }) %>
+    </main>
+
+    <!-- Barra derecha -->
+    <aside class="x-right-rail">
+      <div class="x-widget">
+        <h3>Bienvenido a Odin-Book</h3>
+        <p class="x-muted" style="margin: 0 0 12px;">
+          Conectado como <strong>@<%= currentUser.username %></strong>. Explorá usuarios para ampliar tu timeline.
+        </p>
+        <a href="/users" class="x-btn x-btn-white">Descubrir personas</a>
+      </div>
+    </aside>
+  </div>
+</body>
+</html>

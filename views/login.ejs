@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Iniciar sesión en X / Odin-Book</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <main class="x-auth-page">
+    <section class="x-auth-logo-col">
+      <div class="x-big-logo">𝕏</div>
+    </section>
+
+    <section class="x-auth-form-col">
+      <h1 class="x-auth-title">Lo que está pasando ahora</h1>
+      <h2 class="x-auth-subtitle">Iniciá sesión en Odin-Book</h2>
+
+      <% if (error) { %>
+        <div class="x-error-banner"><%= error %></div>
+      <% } %>
+
+      <a href="/auth/github" class="x-btn x-btn-white x-btn-full">
+        Continuar con GitHub
+      </a>
+
+      <form action="/auth/guest" method="POST" style="margin-top: 10px;">
+        <button type="submit" class="x-btn x-btn-primary x-btn-full">
+          Entrar como invitado (Demo instantánea)
+        </button>
+      </form>
+
+      <div class="x-divider"><span>o</span></div>
+
+      <form action="/login" method="POST">
+        <input
+          class="x-input"
+          name="username"
+          type="text"
+          placeholder="Usuario (@handle)"
+          required
+        />
+        <input
+          class="x-input"
+          name="password"
+          type="password"
+          placeholder="Contraseña"
+          required
+        />
+        <button type="submit" class="x-btn x-btn-outline x-btn-full">
+          Iniciar sesión
+        </button>
+      </form>
+
+      <p class="x-muted" style="margin-top: 24px;">
+        ¿No tenés una cuenta?
+        <a href="/register" style="color: var(--accent); font-weight: 700;">Registrate</a>
+      </p>
+    </section>
+  </main>
+</body>
+</html>

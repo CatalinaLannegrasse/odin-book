@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title><%= profileUser.displayName %> (@<%= profileUser.username %>) / X</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="x-shell">
+    <aside class="x-left-rail">
+      <div>
+        <a href="/" class="x-nav-logo">𝕏</a>
+        <nav class="x-nav-menu">
+          <a href="/" class="x-nav-item">🏠 <span class="x-nav-label">Inicio</span></a>
+          <a href="/users" class="x-nav-item">🔍 <span class="x-nav-label">Explorar</span></a>
+          <a href="/users/<%= currentUser.username %>" class="x-nav-item active">👤 <span class="x-nav-label">Perfil</span></a>
+        </nav>
+        <a href="/" class="x-btn x-btn-primary x-nav-cta">Postear</a>
+      </div>
+
+      <div class="x-account-pill">
+        <a href="/users/<%= currentUser.username %>" class="x-account-info">
+          <img src="<%= getUserAvatar(currentUser) %>" alt="Avatar" width="40" height="40" class="x-avatar" />
+          <div class="x-account-names">
+            <strong><%= currentUser.displayName %></strong>
+            <span class="x-muted">@<%= currentUser.username %></span>
+          </div>
+        </a>
+        <form action="/logout" method="POST">
+          <button type="submit" class="x-btn x-btn-outline" style="padding: 6px 12px; font-size: 0.8rem;">Salir</button>
+        </form>
+      </div>
+    </aside>
+
+    <main class="x-feed-col">
+      <header class="x-sticky-header">
+        <div class="x-header-title">
+          ← <a href="/"><%= profileUser.displayName %></a>
+          <div class="x-muted" style="font-weight: 400; font-size: 0.82rem;"><%= profileUser.posts.length %> posts</div>
+        </div>
+      </header>
+
+      <!-- Portada y datos de perfil -->
+      <div class="x-profile-banner"></div>
+      <section class="x-profile-details">
+        <div class="x-profile-top-row">
+          <img src="<%= getUserAvatar(profileUser) %>" alt="Foto de perfil" class="x-profile-avatar" />
+
+          <% if (profileUser.id !== currentUser.id) { %>
+            <form action="/users/<%= profileUser.id %>/follow" method="POST">
+              <% if (!myRelation) { %>
+                <button type="submit" class="x-btn x-btn-white">Seguir</button>
+              <% } else if (myRelation.status === "PENDING") { %>
+                <button type="submit" class="x-btn x-btn-outline">Solicitud pendiente</button>
+              <% } else { %>
+                <button type="submit" class="x-btn x-btn-danger-outline">Siguiendo</button>
+              <% } %>
+            </form>
+          <% } %>
+        </div>
+
+        <h1 class="x-profile-name"><%= profileUser.displayName %></h1>
+        <div class="x-muted">@<%= profileUser.username %></div>
+
+        <% if (profileUser.bio) { %>
+          <p class="x-profile-bio"><%= profileUser.bio %></p>
+        <% } %>
+
+        <div class="x-profile-stats">
+          <span><strong><%= profileUser.following.length %></strong> Siguiendo</span>
+          <span><strong><%= profileUser.followers.length %></strong> Seguidores</span>
+        </div>
+      </section>
+
+      <!-- Editar perfil (solo dueño) -->
+      <% if (profileUser.id === currentUser.id) { %>
+        <section class="x-section-box">
+          <h3 style="margin: 0 0 12px;">Editar perfil y foto</h3>
+          <form action="/users/<%= profileUser.username %>/avatar" method="POST" enctype="multipart/form-data">
+            <input class="x-input" type="text" name="displayName" value="<%= profileUser.displayName %>" placeholder="Nombre visible" required />
+            <textarea class="x-input" name="bio" rows="2" maxlength="160" placeholder="Biografía"><%= profileUser.bio || "" %></textarea>
+
+            <div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 12px;">
+              <label class="x-file-chip">
+                📷 Elegir foto desde archivo
+                <input type="file" name="avatarFile" accept="image/*" style="display: none;" />
+              </label>
+              <input class="x-url-inline" type="url" name="avatarUrl" placeholder="O pegá URL de foto (https://...)" />
+            </div>
+
+            <button type="submit" class="x-btn x-btn-white">Guardar cambios</button>
+          </form>
+        </section>
+      <% } %>
+
+      <!-- Solicitudes pendientes (solo dueño) -->
+      <% if (profileUser.id === currentUser.id && pendingRequests.length > 0) { %>
+        <section class="x-section-box">
+          <h3 style="margin: 0 0 12px;">Solicitudes pendientes</h3>
+          <% pendingRequests.forEach((reqItem) => { %>
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+              <a href="/users/<%= reqItem.follower.username %>">
+                <strong><%= reqItem.follower.displayName %></strong>
+                <span class="x-muted">@<%= reqItem.follower.username %></span>
+              </a>
+              <div style="display: flex; gap: 8px;">
+                <form action="/follow-requests/<%= reqItem.id %>/accept" method="POST">
+                  <button type="submit" class="x-btn x-btn-primary" style="padding: 6px 14px;">Aceptar</button>
+                </form>
+                <form action="/follow-requests/<%= reqItem.id %>/reject" method="POST">
+                  <button type="submit" class="x-btn x-btn-outline" style="padding: 6px 14px;">Rechazar</button>
+                </form>
+              </div>
+            </div>
+          <% }) %>
+        </section>
+      <% } %>
+
+      <!-- Posts del perfil -->
+      <% if (profileUser.posts.length === 0) { %>
+        <p class="x-muted" style="padding: 24px 16px;">Todavía no hay posts publicados.</p>
+      <% } %>
+
+      <% profileUser.posts.forEach((post) => { %>
+        <% const isLiked = post.likes.some((l) => l.userId === currentUser.id); %>
+        <article class="x-tweet">
+          <img src="<%= getUserAvatar(profileUser) %>" alt="Avatar" width="42" height="42" class="x-avatar" />
+          <div class="x-tweet-body">
+            <div class="x-tweet-meta">
+              <strong><%= profileUser.displayName %></strong>
+              <span class="x-muted">@<%= profileUser.username %></span>
+              <span class="x-muted">· <%= new Date(post.createdAt).toLocaleDateString("es-AR") %></span>
+            </div>
+
+            <p class="x-tweet-text"><%= post.content %></p>
+
+            <% if (post.imageUrl) { %>
+              <img src="<%= post.imageUrl %>" alt="Imagen del post" class="x-tweet-media" />
+            <% } %>
+
+            <div class="x-action-bar">
+              <span>💬 <%= post.replies.length %></span>
+              <form action="/posts/<%= post.id %>/like" method="POST" style="display: inline;">
+                <button type="submit" class="x-action-btn <%= isLiked ? 'liked' : '' %>">
+                  <%= isLiked ? '♥' : '♡' %> <%= post.likes.length %>
+                </button>
+              </form>
+            </div>
+
+            <form action="/posts/<%= post.id %>/reply" method="POST" class="x-reply-box">
+              <input type="text" name="content" maxlength="280" placeholder="Posteá tu respuesta" required />
+              <button type="submit" class="x-btn x-btn-primary" style="padding: 6px 14px; font-size: 0.84rem;">Responder</button>
+            </form>
+
+            <% if (post.replies.length > 0) { %>
+              <div class="x-replies-thread">
+                <% post.replies.forEach((reply) => { %>
+                  <div class="x-reply-card">
+                    <img src="<%= getUserAvatar(reply.author) %>" alt="Avatar" width="28" height="28" class="x-avatar" />
+                    <div>
+                      <div>
+                        <a href="/users/<%= reply.author.username %>"><strong><%= reply.author.displayName %></strong></a>
+                        <span class="x-muted">@<%= reply.author.username %></span>
+                      </div>
+                      <p style="margin: 2px 0 0;"><%= reply.content %></p>
+                    </div>
+                  </div>
+                <% }) %>
+              </div>
+            <% } %>
+          </div>
+        </article>
+      <% }) %>
+    </main>
+
+    <aside class="x-right-rail">
+      <div class="x-widget">
+        <h3>Perfil en Odin-Book</h3>
+        <p class="x-muted" style="margin: 0;">
+          Miembro desde <%= new Date(profileUser.createdAt).toLocaleDateString("es-AR", { month: "long", year: "numeric" }) %>.
+        </p>
+      </div>
+    </aside>
+  </div>
+</body>
+</html>
